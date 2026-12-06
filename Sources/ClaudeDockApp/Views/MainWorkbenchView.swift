@@ -147,14 +147,16 @@ struct MainWorkbenchView: View {
     }
 
     private var sidebar: some View {
-        VStack(spacing: 0) {
-            Color.clear
-                .frame(height: DS.Space.titlebarHeight)
+        GeometryReader { proxy in
+            let topClearance = max(0, DS.Space.titlebarHeight - proxy.safeAreaInsets.top)
+            VStack(spacing: 0) {
+                if topClearance > 0 {
+                    Color.clear
+                        .frame(height: topClearance)
+                }
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: DS.Space.l) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        ForEach(AppRoute.allCases) { route in
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(AppRoute.allCases) { route in
                             let item = SidebarItem.route(route)
                             let selected = activeSelection == item
                             let count = badge(for: route)
@@ -189,8 +191,13 @@ struct MainWorkbenchView: View {
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(selected ? [.isSelected] : [])
                         }
-                    }
+                }
+                .padding(.horizontal, DS.Space.m)
+                .padding(.top, DS.Space.s)
+                .padding(.bottom, DS.Space.l)
 
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DS.Space.xs) {
                     if !vm.accounts.isEmpty {
                         let accounts = displayedSidebarAccounts
                         VStack(alignment: .leading, spacing: DS.Space.xs) {
@@ -273,15 +280,16 @@ struct MainWorkbenchView: View {
                             }
                         }
                     }
+                    }
+                    .padding(.horizontal, DS.Space.m)
+                    .padding(.bottom, DS.Space.m)
                 }
-                .padding(.horizontal, DS.Space.m)
-                .padding(.top, DS.Space.s)
-                .padding(.bottom, DS.Space.m)
-            }
+                .contentMargins(.top, 0, for: .scrollContent)
 
-            guardFooter
+                guardFooter
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
         }
-        .ignoresSafeArea(.container, edges: .top)
         .background(VisualEffectBackground(material: .sidebar, blendingMode: .behindWindow).ignoresSafeArea())
     }
 
