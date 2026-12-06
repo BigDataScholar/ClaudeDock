@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/local-preview]
   pull_request:
 
 jobs:
@@ -20,3 +20,9 @@ jobs:
         env:
           CLAUDEDOCK_ARCHS: arm64
         run: bash scripts/build-app.sh
+      - name: Package & Upload Preview App
+        run: ditto -c -k --sequesterRsrc --keepParent dist/ClaudeDock.app dist/ClaudeDock-preview.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClaudeDock-preview
+          path: dist/ClaudeDock-preview.zip
