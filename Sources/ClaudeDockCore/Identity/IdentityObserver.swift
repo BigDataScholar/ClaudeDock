@@ -14,6 +14,10 @@ public final class IdentityObserver: Sendable {
         var candidates: [String] = []
         if let c = customPath, !c.isEmpty { candidates.append(c) }
         candidates.append(homeDirectory.appendingPathComponent(".local/bin/claude").path)
+        candidates.append(homeDirectory.appendingPathComponent(".npm-global/bin/claude").path)
+        candidates.append(homeDirectory.appendingPathComponent(".volta/bin/claude").path)
+        candidates.append(homeDirectory.appendingPathComponent(".asdf/shims/claude").path)
+        candidates.append(homeDirectory.appendingPathComponent(".local/share/mise/shims/claude").path)
         candidates.append("/opt/homebrew/bin/claude")
         candidates.append("/usr/local/bin/claude")
         if let pathEnv = ProcessInfo.processInfo.environment["PATH"] {

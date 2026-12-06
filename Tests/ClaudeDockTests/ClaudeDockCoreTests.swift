@@ -919,4 +919,16 @@ final class ClaudeDockCoreTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(started), 8)
         XCTAssertEqual(String(data: result.stdout, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines), "hello")
     }
+
+    func testLocateClaudeCLIFindsNpmGlobalInstall() throws {
+        let fm = FileManager.default
+        let binDir = tempHome.appendingPathComponent(".npm-global/bin", isDirectory: true)
+        try fm.createDirectory(at: binDir, withIntermediateDirectories: true)
+        let cli = binDir.appendingPathComponent("claude")
+        try Data("#!/bin/sh\necho ok\n".utf8).write(to: cli)
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: cli.path)
+
+        let found = IdentityObserver.locateClaudeCLI(homeDirectory: tempHome)
+        XCTAssertEqual(found?.standardizedFileURL.path, cli.standardizedFileURL.path)
+    }
 }
